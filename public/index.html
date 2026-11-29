@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>תרגיל ערנות - צוות אבטחה ופיתוח</title>
+    <!-- טעינת Chart.js להצגת גרפים -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 30px;
+            direction: rtl;
+            text-align: center;
+        }
+        .card {
+            max-width: 700px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .title {
+            color: #d9534f;
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #4a5568;
+            font-size: 18px;
+            margin-bottom: 25px;
+        }
+        .counter-box {
+            background-color: #fff5f5;
+            border: 2px solid #feb2b2;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .counter-number {
+            font-size: 48px;
+            font-weight: bold;
+            color: #c53030;
+        }
+        .chart-container {
+            margin-top: 30px;
+            position: relative;
+            height: 300px;
+        }
+        .tip-box {
+            background-color: #ebf8ff;
+            border-right: 4px solid #3182ce;
+            padding: 15px;
+            text-align: right;
+            margin-top: 30px;
+            font-size: 14px;
+            color: #2b6cb0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="title">🎯 תפסנו אותך! (תרגיל ערנות פנימי)</div>
+    <div class="subtitle">אל דאגה, החשבון שלך לא ננעל ואין שום תקלה.</div>
+
+    <div class="counter-box">
+        <div>סך הכל עובדים שנפלו בתרגיל הפישינג עד כה:</div>
+        <div class="counter-number" id="clickCount">--</div>
+    </div>
+
+    <!-- אזור הגרף -->
+    <div class="chart-container">
+        <canvas id="clicksChart"></canvas>
+    </div>
+
+    <div class="tip-box">
+        <b>איך מונעים נפילה לפעמים הבאות?</b><br>
+        • בודקים את כתובת ה-URL של הקישור לפני הלחיצה (ריחוף עם העכבר).<br>
+        • נזהרים ממיילים שמייצרים דחיפות מלאכותית ("נשאר 3 ימים לנעילה!").<br>
+        • בכל ספק – פונים לצוות הסיסטם/אבטחה באופן יזום.
+    </div>
+</div>
+
+<script>
+    let myChart = null;
+
+    // פונקציה למשיכת נתוני הלחיצות והעדכון של הגרף והמונה
+    async function fetchStats() {
+        try {
+            const response = await fetch('/api/stats');
+            const data = await response.json();
+
+            // עדכון המונה
+            document.getElementById('clickCount').innerText = data.totalClicks;
+
+            // עדכון/יצירת הגרף
+            const ctx = document.getElementById('clicksChart').getContext('2d');
+            
+            if (myChart) {
+                myChart.destroy();
+            }
+
+            myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.labels, // למשל: ['09:00', '10:00', '11:00']
+                    datasets: [{
+                        label: 'מספר בלחיצות לפי שעות',
+                        data: data.values, // למשל: [3, 8, 12]
+                        backgroundColor: 'rgba(217, 83, 79, 0.7)',
+                        borderColor: 'rgba(217, 83, 79, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { precision: 0 }
+                        }
+                    }
+                }
+            });
+        } catch (err) {
+            console.error('שגיאה בטעינת הנתונים:', err);
+        }
+    }
+
+    // טעינת הנתונים בעת עת עליית העמוד
+    fetchStats();
+</script>
+
+</body>
+</html>
