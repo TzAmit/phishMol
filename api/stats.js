@@ -1,16 +1,12 @@
 export default async function handler(req, res) {
-    const REDIS_URL = process.env.REDIS_URL;
+    const restUrl = process.env.UPSTASH_REDIS_REST_URL;
+    const token = process.env.UPSTASH_REDIS_REST_TOKEN;
     
-    if (!REDIS_URL) {
-        return res.status(500).json({ error: 'REDIS_URL not configured' });
+    if (!restUrl || !token) {
+        return res.status(500).json({ error: 'Redis not configured' });
     }
 
     try {
-        const url = new URL(REDIS_URL);
-        const token = url.password;
-        const host = url.hostname;
-        const restUrl = `https://${host}`;
-
         // Get total clicks
         const clicksRes = await fetch(`${restUrl}/get/phishing_clicks`, {
             headers: { Authorization: `Bearer ${token}` }
@@ -24,7 +20,7 @@ export default async function handler(req, res) {
         });
         const hourlyData = await hourlyRes.json();
         
-        // Parse hourly data (comes as array: [key1, val1, key2, val2, ...])
+        // Parse hourly data
         const hourlyClicks = {};
         if (hourlyData.result && Array.isArray(hourlyData.result)) {
             for (let i = 0; i < hourlyData.result.length; i += 2) {

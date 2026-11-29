@@ -1,18 +1,12 @@
 export default async function handler(req, res) {
-    const REDIS_URL = process.env.REDIS_URL;
+    const restUrl = process.env.UPSTASH_REDIS_REST_URL;
+    const token = process.env.UPSTASH_REDIS_REST_TOKEN;
     
-    if (!REDIS_URL) {
-        return res.status(500).json({ error: 'REDIS_URL not configured' });
+    if (!restUrl || !token) {
+        return res.status(500).json({ error: 'Redis not configured' });
     }
 
     try {
-        // Parse Redis URL to get Upstash REST credentials
-        // Format: redis://default:TOKEN@HOST:PORT
-        const url = new URL(REDIS_URL);
-        const token = url.password;
-        const host = url.hostname;
-        const restUrl = `https://${host}`;
-
         // Increment total clicks
         await fetch(`${restUrl}/incr/phishing_clicks`, {
             headers: { Authorization: `Bearer ${token}` }
